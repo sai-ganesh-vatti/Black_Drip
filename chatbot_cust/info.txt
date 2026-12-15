@@ -1,0 +1,50 @@
+[SECTION: About Black Drip]
+Black Drip is a custom streetwear design and on-demand apparel manufacturing platform. Through our interactive 3D garment studio, customers and independent labels can customize silhouettes, swap high-grade fabrics in real time (including 380gsm Heavyweight Cotton, 14oz Raw Selvedge Denim, French Terry, and Matte Satin), apply custom hex colorways, and place graphics or decals directly onto a 3D mesh before sending orders to production.
+
+Every garment is produced through Black Drip's curated vendor allocation network, pairing small-batch ateliers with strict quality control so each piece matches the exact digital specification created in the 3D customizer.
+
+[SECTION: Service Range and Shipping Coverage]
+Black Drip ships worldwide across two service tiers:
+1. Domestic Express (India & North America hubs): 5 to 8 business days total turnaround (production + delivery).
+2. International Standard (UK, European Union, UAE, Singapore, Japan, Australia, and Canada): 10 to 15 business days total turnaround.
+
+Order Quantities Supported:
+- Individual Custom Pieces: Minimum order quantity (MOQ) of 1 unit via the 3D Studio.
+- Capsule & Drop Runs: Small-batch creator runs from 10 to 500+ units with automated vendor allocation and bulk tier pricing.
+- Note: Remote islands, PO boxes, and restricted customs zones may incur an additional 3 to 5 business days for carrier clearance.
+
+[SECTION: Active Days and Customer Care Hours]
+Black Drip Customer Care operates 6 days a week:
+- Active Support Days: Monday through Saturday.
+- Support Hours: 9:00 AM to 8:00 PM IST (10:00 AM to 6:00 PM EST for North American inquiries).
+- Closed Days: Sundays and major national/studio holidays. Messages submitted on Sunday are queued and answered Monday morning in order of receipt.
+- Production Floor Schedule: Cutting, dyeing, and printing facilities operate Monday through Saturday.
+- Response SLA: Live chat and ticket inquiries receive a human response within 4 business hours during active days. Automated order tracking is available 24/7.
+
+[SECTION: Order Modification and Cancellation Policy]
+Because Black Drip garments are crafted on demand from your 3D studio configuration:
+- Free Cancellation or Edit Window: Orders can be modified (size, shipping address, fabric choice, or artwork) or cancelled for a 100% refund within 12 hours of checkout.
+- Production Lock: After 12 hours, the order enters vendor allocation and fabric cutting ("Design Locked" status) and can no longer be cancelled or altered.
+- Order Lifecycle Stages: Order Placed -> 12h Grace Window -> Fabric Allocated -> Cut & Sew / Print -> Quality Inspection -> Dispatched with Tracking.
+
+[SECTION: Return, Exchange, and Refund Policy]
+Our return and exchange rules depend on whether the item is a ready-to-ship collection drop or a custom 3D-studio build:
+1. Ready-to-Ship Drops (Non-Customized):
+   - Eligible for return or size exchange within 14 calendar days of delivery.
+   - Items must be unworn, unwashed, free of odors/stains, and have all original Black Drip tags and packaging intact.
+2. Custom 3D-Designed Garments (Made-to-Order):
+   - Custom-configured pieces are final sale and not eligible for change-of-mind returns or size swaps.
+   - Exception for Defects or Studio Errors: If your garment arrives with a manufacturing defect, stitching flaw, incorrect fabric preset, wrong hex color tint, misaligned graphic print, or shipping damage, report it within 7 calendar days of delivery with clear photos. We will provide a free priority remake or a full 100% refund.
+3. Refund Timeline:
+   - Approved returns and defect claims are refunded to your original payment method within 5 to 7 business days after inspection or claim verification.
+   - Return shipping is free for defective or incorrect items; a flat return label fee applies to standard non-defective drop returns.
+
+[SECTION: Fabric Care and Customer Support Contact]
+Care Guidelines:
+- 380gsm Heavyweight Cotton & French Terry: Machine wash cold inside-out on gentle cycle; hang dry only. Do not bleach or tumble dry high.
+- 14oz Raw Selvedge Denim: Spot clean or cold soak sparingly; avoid harsh detergents to preserve indigo/dyed finish and weave texture.
+
+Customer Care Channels:
+- Email Support: support@blackdrip.studio
+- Order & Defect Claims: claims@blackdrip.studio (include your Order ID and photos for fastest resolution)
+- Bulk & Creator Studio Drops: studio@blackdrip.studio

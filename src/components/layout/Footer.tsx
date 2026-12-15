@@ -27,7 +27,7 @@ const IconX = ({ size = 15 }: { size?: number }) => (
 );
 
 export function Footer() {
-  const year = new Date().getFullYear();
+  const year = 2026;
 
   return (
     <footer className="border-t border-[var(--color-border)] bg-[var(--color-charcoal)]">
