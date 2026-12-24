@@ -43,19 +43,10 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
       <body>
-        {/* Film grain overlay */}
         <div className="grain-overlay" aria-hidden="true" />
-
-        {/* Custom cursor */}
         <CustomCursor />
-
-        {/* Navigation */}
         <Navbar />
-
-        {/* Page content */}
         <div id="page-content">{children}</div>
-
-        {/* Footer */}
         <Footer />
       </body>
     </html>

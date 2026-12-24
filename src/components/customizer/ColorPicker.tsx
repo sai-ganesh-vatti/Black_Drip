@@ -2,18 +2,7 @@
 
 import { useId, useCallback } from "react";
 import { useCustomizerStore } from "@/store/customizerStore";
-
-/** Brand-aligned color swatches */
-const PALETTE: { hex: string; label: string }[] = [
-  { hex: "#0D0D0D", label: "Obsidian" },
-  { hex: "#1A1A1A", label: "Charcoal" },
-  { hex: "#F5F5F7", label: "Off White" },
-  { hex: "#C5A059", label: "Bronze" },
-  { hex: "#1E2B4A", label: "Indigo" },
-  { hex: "#3D2C1E", label: "Tobacco" },
-  { hex: "#2E2E2E", label: "Graphite" },
-  { hex: "#4A1C1C", label: "Crimson" },
-];
+import { GARMENT_PALETTE } from "@/lib/palette";
 
 /**
  * ColorPicker
@@ -22,7 +11,7 @@ const PALETTE: { hex: string; label: string }[] = [
  * 1. Quick palette — single-click swatches
  * 2. Free hex input — <input type="color"> native picker
  *
- * Both paths call setColor(hex) → Zustand → GarmentMesh.useFrame.
+ * Both paths call setColor(hex) → Zustand → the 3D garment updates at once.
  */
 export function ColorPicker() {
   const colorInputId = useId();
@@ -37,19 +26,21 @@ export function ColorPicker() {
   return (
     <div className="color-picker">
       <p className="label-xs" style={{ marginBottom: "1rem" }}>
-        Color
+        Colour
       </p>
 
       {/* Palette swatches */}
       <div className="color-picker__swatches">
-        {PALETTE.map(({ hex, label }) => (
+        {GARMENT_PALETTE.map(({ hex, label }) => (
           <button
             key={hex}
+            type="button"
             onClick={() => setColor(hex)}
-            className={`color-swatch${color === hex ? " color-swatch--active" : ""}`}
+            className={`color-swatch${color.toLowerCase() === hex.toLowerCase() ? " color-swatch--active" : ""}`}
             style={{ backgroundColor: hex }}
             title={label}
             aria-label={label}
+            aria-pressed={color.toLowerCase() === hex.toLowerCase()}
           />
         ))}
 
@@ -57,8 +48,8 @@ export function ColorPicker() {
         <label
           htmlFor={colorInputId}
           className="color-swatch color-swatch--wheel"
-          title="Custom color"
-          aria-label="Open color wheel"
+          title="Custom colour"
+          aria-label="Open colour wheel"
         >
           <svg
             width="14"
@@ -68,6 +59,7 @@ export function ColorPicker() {
             stroke="currentColor"
             strokeWidth="2"
             strokeLinecap="round"
+            aria-hidden="true"
           >
             <circle cx="12" cy="12" r="10" />
             <path d="M12 2a10 10 0 0 1 0 20" />
@@ -79,7 +71,7 @@ export function ColorPicker() {
             value={color}
             onChange={handleInput}
             className="color-picker__native-input"
-            aria-label="Custom color picker"
+            aria-label="Custom colour picker"
           />
         </label>
       </div>
