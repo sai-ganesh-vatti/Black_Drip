@@ -1,9 +1,8 @@
 {
-  "generated_at": "2026-12-15T15:48:19.362761+00:00",
   "source_file": "info.txt",
   "chunk_size": 480,
   "overlap": 80,
-  "total_chunks": 13,
+  "total_chunks": 14,
   "chunks": [
     {
       "id": "about-black-drip-01",
@@ -29,111 +28,121 @@
       "id": "service-range-and-shipping-coverage-01",
       "section": "Service Range and Shipping Coverage",
       "chunk_index": 1,
-      "char_count": 338,
-      "word_count": 50,
-      "approx_tokens": 66,
+      "char_count": 441,
+      "word_count": 65,
+      "approx_tokens": 86,
       "source": "info.txt",
-      "text": "[Service Range and Shipping Coverage]\nBlack Drip ships worldwide across two service tiers:\n1. Domestic Express (India & North America hubs): 5 to 8 business days total turnaround (production + delivery).\n2. International Standard (UK, European Union, UAE, Singapore, Japan, Australia, and Canada): 10 to 15 business days total turnaround."
+      "text": "[Service Range and Shipping Coverage]\nBlack Drip currently ships exclusively nationwide across India:\nDomestic Standard & Express (Pan-India): 5 to 8 business days total turnaround (production + delivery).\nOrder Quantities Supported:\nIndividual Custom Pieces: Minimum order quantity (MOQ) of 1 unit via the 3D Studio.\nCapsule & Drop Runs: Small-batch creator runs from 10 to 500+ units with automated vendor allocation and bulk tier pricing."
     },
     {
       "id": "service-range-and-shipping-coverage-02",
       "section": "Service Range and Shipping Coverage",
       "chunk_index": 2,
-      "char_count": 408,
-      "word_count": 66,
-      "approx_tokens": 88,
+      "char_count": 166,
+      "word_count": 26,
+      "approx_tokens": 35,
       "source": "info.txt",
-      "text": "[Service Range and Shipping Coverage]\nOrder Quantities Supported:\n- Individual Custom Pieces: Minimum order quantity (MOQ) of 1 unit via the 3D Studio.\n- Capsule & Drop Runs: Small-batch creator runs from 10 to 500+ units with automated vendor allocation and bulk tier pricing.\n- Note: Remote islands, PO boxes, and restricted customs zones may incur an additional 3 to 5 business days for carrier clearance."
+      "text": "[Service Range and Shipping Coverage]\nNote: Remote pin codes, PO boxes, and non-metro/island regions may incur an additional 3 to 5 business days for courier transit."
     },
     {
       "id": "active-days-and-customer-care-hours-01",
       "section": "Active Days and Customer Care Hours",
       "chunk_index": 1,
-      "char_count": 481,
-      "word_count": 76,
-      "approx_tokens": 101,
+      "char_count": 418,
+      "word_count": 62,
+      "approx_tokens": 82,
       "source": "info.txt",
-      "text": "[Active Days and Customer Care Hours]\nBlack Drip Customer Care operates 6 days a week:\n- Active Support Days: Monday through Saturday.\n- Support Hours: 9:00 AM to 8:00 PM IST (10:00 AM to 6:00 PM EST for North American inquiries).\n- Closed Days: Sundays and major national/studio holidays. Messages submitted on Sunday are queued and answered Monday morning in order of receipt.\n- Production Floor Schedule: Cutting, dyeing, and printing facilities operate Monday through Saturday."
+      "text": "[Active Days and Customer Care Hours]\nBlack Drip Customer Care operates 6 days a week:\nActive Support Days: Monday through Saturday.\nSupport Hours: 9:00 AM to 8:00 PM IST.\nClosed Days: Sundays and major national/studio holidays. Messages submitted on Sunday are queued and answered Monday morning in order of receipt.\nProduction Floor Schedule: Cutting, dyeing, and printing facilities operate Monday through Saturday."
     },
     {
       "id": "active-days-and-customer-care-hours-02",
       "section": "Active Days and Customer Care Hours",
       "chunk_index": 2,
-      "char_count": 197,
-      "word_count": 31,
-      "approx_tokens": 41,
+      "char_count": 195,
+      "word_count": 30,
+      "approx_tokens": 40,
       "source": "info.txt",
-      "text": "[Active Days and Customer Care Hours]\n- Response SLA: Live chat and ticket inquiries receive a human response within 4 business hours during active days. Automated order tracking is available 24/7."
+      "text": "[Active Days and Customer Care Hours]\nResponse SLA: Live chat and ticket inquiries receive a human response within 4 business hours during active days. Automated order tracking is available 24/7."
     },
     {
       "id": "order-modification-and-cancellation-policy-01",
       "section": "Order Modification and Cancellation Policy",
       "chunk_index": 1,
-      "char_count": 457,
-      "word_count": 71,
-      "approx_tokens": 94,
+      "char_count": 453,
+      "word_count": 69,
+      "approx_tokens": 92,
       "source": "info.txt",
-      "text": "[Order Modification and Cancellation Policy]\nBecause Black Drip garments are crafted on demand from your 3D studio configuration:\n- Free Cancellation or Edit Window: Orders can be modified (size, shipping address, fabric choice, or artwork) or cancelled for a 100% refund within 12 hours of checkout.\n- Production Lock: After 12 hours, the order enters vendor allocation and fabric cutting (\"Design Locked\" status) and can no longer be cancelled or altered."
+      "text": "[Order Modification and Cancellation Policy]\nBecause Black Drip garments are crafted on demand from your 3D studio configuration:\nFree Cancellation or Edit Window: Orders can be modified (size, shipping address, fabric choice, or artwork) or cancelled for a 100% refund within 12 hours of checkout.\nProduction Lock: After 12 hours, the order enters vendor allocation and fabric cutting (\"Design Locked\" status) and can no longer be cancelled or altered."
     },
     {
       "id": "order-modification-and-cancellation-policy-02",
       "section": "Order Modification and Cancellation Policy",
       "chunk_index": 2,
-      "char_count": 195,
-      "word_count": 31,
-      "approx_tokens": 41,
+      "char_count": 193,
+      "word_count": 30,
+      "approx_tokens": 40,
       "source": "info.txt",
-      "text": "[Order Modification and Cancellation Policy]\n- Order Lifecycle Stages: Order Placed -> 12h Grace Window -> Fabric Allocated -> Cut & Sew / Print -> Quality Inspection -> Dispatched with Tracking."
+      "text": "[Order Modification and Cancellation Policy]\nOrder Lifecycle Stages: Order Placed -> 12h Grace Window -> Fabric Allocated -> Cut & Sew / Print -> Quality Inspection -> Dispatched with Tracking."
     },
     {
       "id": "return-exchange-and-refund-policy-01",
       "section": "Return, Exchange, and Refund Policy",
       "chunk_index": 1,
-      "char_count": 439,
-      "word_count": 66,
-      "approx_tokens": 88,
+      "char_count": 503,
+      "word_count": 76,
+      "approx_tokens": 101,
       "source": "info.txt",
-      "text": "[Return, Exchange, and Refund Policy]\nOur return and exchange rules depend on whether the item is a ready-to-ship collection drop or a custom 3D-studio build:\n1. Ready-to-Ship Drops (Non-Customized):\n- Eligible for return or size exchange within 14 calendar days of delivery.\n- Items must be unworn, unwashed, free of odors/stains, and have all original Black Drip tags and packaging intact.\n2. Custom 3D-Designed Garments (Made-to-Order):"
+      "text": "[Return, Exchange, and Refund Policy]\nOur return and exchange rules depend on whether the item is a ready-to-ship collection drop or a custom 3D-studio build:\nReady-to-Ship Drops (Standard / Uncustomized):\nEligible for return or size exchange within 14 calendar days of delivery. Standard non-defective returns are refunded at 80% of the item price (20% restocking and handling deduction).\nItems must be unworn, unwashed, free of odors/stains, and have all original Black Drip tags and packaging intact."
     },
     {
       "id": "return-exchange-and-refund-policy-02",
       "section": "Return, Exchange, and Refund Policy",
       "chunk_index": 2,
-      "char_count": 516,
-      "word_count": 78,
-      "approx_tokens": 104,
+      "char_count": 434,
+      "word_count": 61,
+      "approx_tokens": 81,
       "source": "info.txt",
-      "text": "[Return, Exchange, and Refund Policy]\n2. Custom 3D-Designed Garments (Made-to-Order):\n- Custom-configured pieces are final sale and not eligible for change-of-mind returns or size swaps.\n- Exception for Defects or Studio Errors: If your garment arrives with a manufacturing defect, stitching flaw, incorrect fabric preset, wrong hex color tint, misaligned graphic print, or shipping damage, report it within 7 calendar days of delivery with clear photos. We will provide a free priority remake or a full 100% refund."
+      "text": "[Return, Exchange, and Refund Policy]\nCustom 3D-Designed Garments (Made-to-Order):\nChange-of-Mind Returns: Custom-configured pieces are eligible for return within 7 calendar days of delivery, subject to at least a 40% restocking and production deduction (refunded up to 60% of the item price depending on customization complexity). Items must be unworn, unwashed, free of odors/stains, and have all original tags and packaging intact."
     },
     {
       "id": "return-exchange-and-refund-policy-03",
       "section": "Return, Exchange, and Refund Policy",
       "chunk_index": 3,
-      "char_count": 339,
-      "word_count": 53,
-      "approx_tokens": 70,
+      "char_count": 405,
+      "word_count": 62,
+      "approx_tokens": 82,
       "source": "info.txt",
-      "text": "[Return, Exchange, and Refund Policy]\n3. Refund Timeline:\n- Approved returns and defect claims are refunded to your original payment method within 5 to 7 business days after inspection or claim verification.\n- Return shipping is free for defective or incorrect items; a flat return label fee applies to standard non-defective drop returns."
+      "text": "[Return, Exchange, and Refund Policy]\nException for Defects or Studio Errors: If your garment arrives with a manufacturing defect, stitching flaw, incorrect fabric preset, wrong hex color tint, misaligned graphic print, or shipping damage, report it within 7 calendar days of delivery with clear photos. We will provide a free priority remake or a full 100% refund (no deduction applies).\nRefund Timeline:"
+    },
+    {
+      "id": "return-exchange-and-refund-policy-04",
+      "section": "Return, Exchange, and Refund Policy",
+      "chunk_index": 4,
+      "char_count": 343,
+      "word_count": 52,
+      "approx_tokens": 69,
+      "source": "info.txt",
+      "text": "[Return, Exchange, and Refund Policy]\nRefund Timeline:\nApproved returns and defect claims are refunded to your original payment method within 5 to 7 business days after inspection or claim verification.\nReturn shipping is free for defective or incorrect items; a flat return label fee applies to standard non-defective drop and custom returns."
     },
     {
       "id": "fabric-care-and-customer-support-contact-01",
       "section": "Fabric Care and Customer Support Contact",
       "chunk_index": 1,
-      "char_count": 333,
-      "word_count": 53,
-      "approx_tokens": 70,
+      "char_count": 498,
+      "word_count": 71,
+      "approx_tokens": 94,
       "source": "info.txt",
-      "text": "[Fabric Care and Customer Support Contact]\nCare Guidelines:\n- 380gsm Heavyweight Cotton & French Terry: Machine wash cold inside-out on gentle cycle; hang dry only. Do not bleach or tumble dry high.\n- 14oz Raw Selvedge Denim: Spot clean or cold soak sparingly; avoid harsh detergents to preserve indigo/dyed finish and weave texture."
+      "text": "[Fabric Care and Customer Support Contact]\nCare Guidelines:\n380gsm Heavyweight Cotton & French Terry: Machine wash cold inside-out on gentle cycle; hang dry only. Do not bleach or tumble dry high.\n14oz Raw Selvedge Denim: Spot clean or cold soak sparingly; avoid harsh detergents to preserve indigo/dyed finish and weave texture.\nCustomer Care Channels:\nEmail Support: support@blackdrip.studio\nOrder & Defect Claims: claims@blackdrip.studio (include your Order ID and photos for fastest resolution)"
     },
     {
       "id": "fabric-care-and-customer-support-contact-02",
       "section": "Fabric Care and Customer Support Contact",
       "chunk_index": 2,
-      "char_count": 270,
-      "word_count": 35,
-      "approx_tokens": 47,
+      "char_count": 95,
+      "word_count": 12,
+      "approx_tokens": 16,
       "source": "info.txt",
-      "text": "[Fabric Care and Customer Support Contact]\nCustomer Care Channels:\n- Email Support: support@blackdrip.studio\n- Order & Defect Claims: claims@blackdrip.studio (include your Order ID and photos for fastest resolution)\n- Bulk & Creator Studio Drops: studio@blackdrip.studio"
+      "text": "[Fabric Care and Customer Support Contact]\nBulk & Creator Studio Drops: studio@blackdrip.studio"
     }
   ]
 }

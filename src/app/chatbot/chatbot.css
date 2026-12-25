@@ -1,0 +1,398 @@
+@import url("https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Raleway:wght@400;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&display=swap");
+
+/* Exact design tokens & utilities from chatbot_cust/ui_design.html */
+.chatbot-hub {
+  --bd-primary: #F2CA50;
+  --bd-on-primary: #3C2F00;
+  --bd-primary-container: #D4AF37;
+  --bd-on-primary-container: #241A00;
+  --bd-secondary: #FFB4AB;
+  --bd-tertiary: #FFC37B;
+  --bd-tertiary-container: #F7A00F;
+  --bd-surface: #151312;
+  --bd-surface-dim: #151312;
+  --bd-surface-bright: #3B3937;
+  --bd-surface-container-lowest: #100E0D;
+  --bd-surface-container-low: #1D1B1A;
+  --bd-surface-container: #211F1E;
+  --bd-surface-container-high: #2C2928;
+  --bd-surface-container-highest: #373433;
+  --bd-on-surface: #E7E1DF;
+  --bd-on-surface-variant: #D0C5AF;
+  --bd-outline: #99907C;
+  --bd-outline-variant: #4D4635;
+
+  background-color: var(--bd-surface);
+  color: var(--bd-on-surface);
+  font-family: "Raleway", sans-serif;
+  min-height: 100dvh;
+}
+
+@media (min-width: 1024px) {
+  .chatbot-hub {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .chatbot-hub-shell {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .chatbot-hub-sidebar {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .chatbot-hub-main {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .chatbot-hub-thread {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+.chatbot-hub h1,
+.chatbot-hub h2,
+.chatbot-hub h3 {
+  color: inherit;
+}
+
+/* Material Symbols */
+.chatbot-hub .material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  letter-spacing: normal;
+  text-transform: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Color utilities */
+.chatbot-hub .bg-surface { background-color: var(--bd-surface); }
+.chatbot-hub .bg-surface-container-lowest { background-color: var(--bd-surface-container-lowest); }
+.chatbot-hub .fire-tab-idle {
+  background-color: rgba(16, 14, 13, 0.82);
+  backdrop-filter: blur(6px);
+}
+.chatbot-hub .bg-surface-container-low { background-color: var(--bd-surface-container-low); }
+.chatbot-hub .bg-surface-container { background-color: var(--bd-surface-container); }
+.chatbot-hub .bg-surface-container-high { background-color: var(--bd-surface-container-high); }
+.chatbot-hub .bg-surface-container-highest { background-color: var(--bd-surface-container-highest); }
+.chatbot-hub .bg-primary { background-color: var(--bd-primary); }
+
+.chatbot-hub .text-on-surface { color: var(--bd-on-surface); }
+.chatbot-hub .text-on-surface-variant { color: var(--bd-on-surface-variant); }
+.chatbot-hub .text-primary { color: var(--bd-primary); }
+.chatbot-hub .text-on-primary { color: var(--bd-on-primary); }
+.chatbot-hub .text-tertiary { color: var(--bd-tertiary); }
+.chatbot-hub .text-outline { color: var(--bd-outline); }
+.chatbot-hub .text-secondary { color: var(--bd-secondary); }
+
+.chatbot-hub .border-outline-variant { border-color: var(--bd-outline-variant); }
+.chatbot-hub .border-primary { border-color: var(--bd-primary); }
+
+.chatbot-hub .hover\:bg-surface-container:hover { background-color: var(--bd-surface-container); }
+.chatbot-hub .hover\:bg-surface-container-high:hover { background-color: var(--bd-surface-container-high); }
+.chatbot-hub .hover\:bg-primary:hover { background-color: var(--bd-primary); }
+.chatbot-hub .hover\:text-on-primary:hover { color: var(--bd-on-primary); }
+.chatbot-hub .hover\:border-primary:hover { border-color: var(--bd-primary); }
+
+/* Typography families & scale */
+.chatbot-hub .font-display,
+.chatbot-hub .font-headline {
+  font-family: "Bodoni Moda", sans-serif;
+}
+.chatbot-hub .font-title,
+.chatbot-hub .font-body,
+.chatbot-hub .font-label {
+  font-family: "Raleway", sans-serif;
+}
+.chatbot-hub .font-mono {
+  font-family: "Spline Sans Mono", monospace;
+}
+
+.chatbot-hub .text-headline-md {
+  font-size: 24px;
+  line-height: 30px;
+  letter-spacing: 0px;
+  font-weight: 600;
+}
+.chatbot-hub .text-title-lg {
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: 0px;
+  font-weight: 600;
+}
+.chatbot-hub .text-title-md {
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+  font-weight: 600;
+}
+.chatbot-hub .text-body-md {
+  font-size: 14px;
+  line-height: 22px;
+  letter-spacing: 0.25px;
+  font-weight: 400;
+}
+.chatbot-hub .text-label-lg {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+.chatbot-hub .text-label-sm {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+.chatbot-hub .text-mono-md {
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0px;
+  font-weight: 500;
+}
+
+/* Gutter spacing utilities (override globals.css unlayered reset) */
+.chatbot-hub .mx-auto { margin-left: auto; margin-right: auto; }
+.chatbot-hub .p-gutter-md { padding: 16px; }
+.chatbot-hub .p-gutter-lg { padding: 24px; }
+.chatbot-hub .px-gutter-xs { padding-left: 4px; padding-right: 4px; }
+.chatbot-hub .px-gutter-md { padding-left: 16px; padding-right: 16px; }
+.chatbot-hub .px-gutter-lg { padding-left: 24px; padding-right: 24px; }
+.chatbot-hub .py-gutter-xs { padding-top: 4px; padding-bottom: 4px; }
+.chatbot-hub .py-gutter-sm { padding-top: 8px; padding-bottom: 8px; }
+.chatbot-hub .py-gutter-md { padding-top: 16px; padding-bottom: 16px; }
+.chatbot-hub .pt-gutter-xs { padding-top: 4px; }
+.chatbot-hub .pb-gutter-sm { padding-bottom: 8px; }
+.chatbot-hub .gap-gutter-xs { gap: 4px; }
+.chatbot-hub .gap-gutter-sm { gap: 8px; }
+.chatbot-hub .gap-gutter-md { gap: 16px; }
+.chatbot-hub .gap-gutter-lg { gap: 24px; }
+
+/* Radii */
+.chatbot-hub .rounded-lg { border-radius: 16px; }
+.chatbot-hub .rounded-xl { border-radius: 24px; }
+.chatbot-hub .rounded-full { border-radius: 9999px; }
+
+/* Hologram emblem glow */
+.chatbot-hub .hologram-badge {
+  box-shadow:
+    0 0 26px rgba(242, 202, 80, 0.22),
+    0 0 18px rgba(187, 1, 18, 0.28);
+}
+
+/* Glowing effect on tabs above search bar */
+.chatbot-hub .tab-glow-active {
+  box-shadow:
+    0 0 18px rgba(242, 202, 80, 0.48),
+    0 0 8px rgba(187, 1, 18, 0.45),
+    inset 0 0 10px rgba(242, 202, 80, 0.18);
+}
+
+.chatbot-hub .tab-glow-idle {
+  box-shadow: 0 0 8px rgba(242, 202, 80, 0.08);
+}
+
+.chatbot-hub .tab-glow-idle:hover {
+  box-shadow:
+    0 0 14px rgba(242, 202, 80, 0.28),
+    0 0 6px rgba(187, 1, 18, 0.25);
+}
+
+/* Animated Fire Wave & Ember Dock Visuals */
+@keyframes flameWaveSlide {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes emberRise {
+  0% {
+    transform: translateY(8px) scale(0.75);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(-42px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.chatbot-hub .fire-dock {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.chatbot-hub .fire-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.chatbot-hub .fire-underglow {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  bottom: -6px;
+  height: 76px;
+  background: radial-gradient(
+    ellipse 78% 72% at 50% 62%,
+    rgba(247, 150, 20, 0.44) 0%,
+    rgba(212, 85, 12, 0.26) 48%,
+    transparent 78%
+  );
+  filter: blur(10px);
+}
+
+.chatbot-hub .fire-waves-track {
+  position: absolute;
+  left: 0;
+  bottom: 44px;
+  width: 200%;
+  height: 64px;
+  opacity: 0.92;
+  filter: drop-shadow(0 -4px 12px rgba(247, 160, 15, 0.45));
+  animation: flameWaveSlide 8s linear infinite;
+}
+
+.chatbot-hub .fire-waves-track--back {
+  bottom: 48px;
+  height: 68px;
+  opacity: 0.55;
+  filter: blur(3px);
+  animation: flameWaveSlide 13s linear infinite reverse;
+}
+
+.chatbot-hub .ember-spark {
+  position: absolute;
+  bottom: 54px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff7d6 0%, #f7a00f 55%, rgba(255, 69, 0, 0) 100%);
+  box-shadow: 0 0 8px rgba(255, 185, 60, 0.85);
+  animation: emberRise var(--ember-dur, 3.2s) ease-in-out var(--ember-delay, 0s) infinite;
+}
+
+.chatbot-hub .fire-tabs-row,
+.chatbot-hub .fire-chat-wrapper {
+  position: relative;
+  z-index: 2;
+}
+
+.chatbot-hub .fire-chat-wrapper {
+  width: 100%;
+  border-radius: 9999px;
+  padding: 1.5px;
+  background: linear-gradient(
+    90deg,
+    rgba(247, 160, 15, 0.55) 0%,
+    rgba(255, 224, 130, 0.85) 28%,
+    rgba(255, 140, 20, 0.7) 52%,
+    rgba(255, 224, 130, 0.85) 76%,
+    rgba(247, 160, 15, 0.55) 100%
+  );
+  box-shadow:
+    0 6px 26px rgba(247, 130, 15, 0.34),
+    0 -2px 22px rgba(255, 168, 36, 0.38);
+  transition: box-shadow 0.25s ease;
+}
+
+.chatbot-hub .fire-chat-wrapper:focus-within {
+  box-shadow:
+    0 8px 34px rgba(247, 150, 20, 0.5),
+    0 -4px 28px rgba(255, 195, 70, 0.52);
+}
+
+.chatbot-hub .chat-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background-color: #171615;
+  border-radius: 9999px;
+  padding: 10px 18px 10px 22px;
+}
+
+.chatbot-hub .fire-chat-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #f3efea;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  max-height: 140px;
+  resize: none;
+  outline: none;
+  padding: 3px 0;
+  overflow-y: auto;
+}
+
+.chatbot-hub .fire-chat-input::placeholder {
+  color: #9c9790;
+}
+
+.chatbot-hub .send-btn {
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, opacity 0.15s ease, filter 0.15s ease;
+}
+
+.chatbot-hub .send-btn:hover:not(:disabled) {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 8px rgba(255, 210, 110, 0.8));
+}
+
+.chatbot-hub .send-btn:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.chatbot-hub .send-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chatbot-hub .fire-waves-track,
+  .chatbot-hub .fire-waves-track--back,
+  .chatbot-hub .ember-spark {
+    animation: none;
+  }
+}

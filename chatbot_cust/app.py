@@ -7,13 +7,17 @@ dependency-free BM25-style retrieval endpoint for customer support chatbots.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import math
 import re
+import signal
+import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any
 
+import uvicorn
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 
@@ -166,3 +170,50 @@ def rechunk(body: RechunkRequest) -> dict[str, Any]:
 def chat(body: SearchRequest) -> dict[str, Any]:
     """Run full pipeline: tokenize -> TF-IDF vector search -> model selection -> answer."""
     return execute_pipeline(body.query, top_k=body.top_k)
+
+
+async def _serve_with_ctrl_c(host: str = "127.0.0.1", port: int = 8000) -> None:
+    config = uvicorn.Config(
+        app,
+        host=host,
+        port=port,
+        log_level="info",
+        timeout_graceful_shutdown=1,
+    )
+    server = uvicorn.Server(config)
+
+    if hasattr(signal, "SIGBREAK"):
+        signal.signal(signal.SIGBREAK, server.handle_exit)
+
+    async def _signal_wakeup() -> None:
+        # Keep Windows event loop responsive to Ctrl+C while idle.
+        while not server.should_exit:
+            await asyncio.sleep(0.2)
+
+    wakeup_task = asyncio.create_task(_signal_wakeup())
+    try:
+        await server.serve()
+    finally:
+        server.should_exit = True
+        wakeup_task.cancel()
+
+
+def run_server(host: str = "127.0.0.1", port: int = 8000) -> None:
+    if sys.platform == "win32":
+        loop = asyncio.SelectorEventLoop()
+        asyncio.set_event_loop(loop)
+        try:
+            loop.run_until_complete(_serve_with_ctrl_c(host=host, port=port))
+        except KeyboardInterrupt:
+            print("\nServer stopped.", flush=True)
+        finally:
+            loop.close()
+    else:
+        try:
+            asyncio.run(_serve_with_ctrl_c(host=host, port=port))
+        except KeyboardInterrupt:
+            print("\nServer stopped.", flush=True)
+
+
+if __name__ == "__main__":
+    run_server()

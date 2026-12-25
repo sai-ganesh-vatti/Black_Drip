@@ -18,8 +18,8 @@ if (-not $VenvPython) {
     & $VenvPython -m pip install -r (Join-Path $Root "requirements.txt")
 }
 
-Write-Host "Generating chunks from info.txt..."
-& $VenvPython (Join-Path $Root "chunker.py")
+Write-Host "Syncing chunks and TF-IDF vectors from info.txt..."
+& $VenvPython (Join-Path $Root "pipeline.py") --sync-only
 
-Write-Host "Starting Black Drip Customer Care RAG API on http://127.0.0.1:8000 ..."
-& $VenvPython -m uvicorn app:app --app-dir $Root --host 127.0.0.1 --port 8000
+Write-Host "Starting Black Drip Customer Care RAG API on http://127.0.0.1:8000 (Press Ctrl+C to stop)..."
+& $VenvPython (Join-Path $Root "app.py")

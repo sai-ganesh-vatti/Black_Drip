@@ -91,12 +91,30 @@ def get_user_input(prompt_text: str = "Ask Black Drip Customer Care: ") -> str:
 # ─── Step 2: Tokenization ─────────────────────────────────────────────────────
 
 
+def normalize_token(token: str) -> str:
+    """Normalize common English inflections without altering short/domain tokens."""
+    if len(token) <= 3 or token.isdigit():
+        return token
+    if token.endswith("ies") and len(token) > 4:
+        return token[:-3] + "y"
+    if token.endswith("ing") and len(token) > 5:
+        base = token[:-3]
+        if len(base) >= 2 and base[-1] == base[-2]:
+            base = base[:-1]
+        return base
+    if token.endswith("ed") and len(token) > 4:
+        return token[:-2]
+    if token.endswith("s") and not token.endswith(("ss", "us", "is")) and len(token) > 4:
+        return token[:-1]
+    return token
+
+
 def tokenize_text(text: str) -> TokenizedInput:
-    """Lowercase, extract alphanumeric tokens, and filter common stopwords."""
+    """Lowercase, extract alphanumeric tokens, normalize inflections, and filter stopwords."""
     tokens = TOKEN_RE.findall(text.lower())
-    meaningful = [t for t in tokens if t not in STOPWORDS]
+    meaningful = [normalize_token(t) for t in tokens if t not in STOPWORDS]
     if not meaningful:
-        meaningful = list(tokens)
+        meaningful = [normalize_token(t) for t in tokens]
 
     return TokenizedInput(
         raw_text=text,
@@ -349,13 +367,49 @@ def generate_answer(
 # ─── Orchestrator ─────────────────────────────────────────────────────────────
 
 
-def execute_pipeline(user_query: str, top_k: int = 3, rebuild_vectors: bool = False) -> dict[str, Any]:
-    """Run all pipeline stages end-to-end for a single user query."""
-    chunks = load_chunks()
-    if rebuild_vectors or not VECTORS_PATH.exists():
+def _info_needs_sync() -> bool:
+    """Return True if chunks.json or vectors.json is missing or older than info.txt."""
+    if not INFO_PATH.exists():
+        return False
+    if not CHUNKS_PATH.exists() or not VECTORS_PATH.exists():
+        return True
+    info_mtime = INFO_PATH.stat().st_mtime
+    return (
+        CHUNKS_PATH.stat().st_mtime < info_mtime
+        or VECTORS_PATH.stat().st_mtime < info_mtime
+    )
+
+
+def sync_knowledge_base(force: bool = False) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Ensure chunks.json and vectors.json are up to date with info.txt."""
+    needs_rebuild = force or _info_needs_sync()
+    if needs_rebuild or not CHUNKS_PATH.exists():
+        chunks = list(build_chunks(INFO_PATH))
+        payload = {
+            "source_file": INFO_PATH.name,
+            "chunk_size": 480,
+            "overlap": 80,
+            "total_chunks": len(chunks),
+            "chunks": chunks,
+        }
+        CHUNKS_PATH.write_text(
+            json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+    else:
+        chunks = load_chunks()
+
+    if needs_rebuild or not VECTORS_PATH.exists():
         index = build_tfidf_index(chunks, save=True)
     else:
         index = json.loads(VECTORS_PATH.read_text(encoding="utf-8"))
+
+    return chunks, index
+
+
+def execute_pipeline(user_query: str, top_k: int = 3, rebuild_vectors: bool = False) -> dict[str, Any]:
+    """Run all pipeline stages end-to-end for a single user query."""
+    _, index = sync_knowledge_base(force=rebuild_vectors)
 
     tokenized = tokenize_text(user_query)
     query_vector, matches = search_vectors(tokenized, index, top_k=top_k)
@@ -389,9 +443,19 @@ def main() -> None:
     parser.add_argument(
         "--rebuild-vectors",
         action="store_true",
-        help="Force rebuilding vectors.json from chunks.json.",
+        help="Force rebuilding chunks.json and vectors.json from info.txt.",
+    )
+    parser.add_argument(
+        "--sync-only",
+        action="store_true",
+        help="Rebuild chunks.json and vectors.json and exit.",
     )
     args = parser.parse_args()
+
+    if args.sync_only:
+        chunks, index = sync_knowledge_base(force=True)
+        print(f"Synced {len(chunks)} chunks and {index['vocab_size']} vector terms.")
+        return
 
     if args.query:
         result = execute_pipeline(
@@ -402,35 +466,38 @@ def main() -> None:
         print(json.dumps(result, indent=2, ensure_ascii=False))
         return
 
-    print("Black Drip Customer Care Pipeline (type 'exit' to quit)\n")
+    print("Black Drip Customer Care Pipeline (press Ctrl+C or type 'exit' to stop)\n")
     first_run = args.rebuild_vectors
-    while True:
-        user_query = get_user_input()
-        if user_query.lower() in {"exit", "quit", "q"}:
-            print("Goodbye.")
-            break
+    try:
+        while True:
+            user_query = get_user_input()
+            if user_query.lower() in {"exit", "quit", "q"}:
+                print("Goodbye.")
+                break
 
-        result = execute_pipeline(
-            user_query,
-            top_k=args.top_k,
-            rebuild_vectors=first_run,
-        )
-        first_run = False
+            result = execute_pipeline(
+                user_query,
+                top_k=args.top_k,
+                rebuild_vectors=first_run,
+            )
+            first_run = False
 
-        print("\n--- Pipeline Trace ---")
-        print(f"Tokens ({result['tokenization']['token_count']}): {result['tokenization']['meaningful_tokens']}")
-        print(
-            f"Vector Dims: {result['vector_search']['query_nonzero_dims']} / "
-            f"{result['vector_search']['vocab_size']} vocab"
-        )
-        for m in result["vector_search"]["top_matches"]:
-            print(f"  - {m['chunk_id']} (cosine={m['cosine_similarity']})")
-        sel = result["selected_model"]
-        print(f"Selected Model: {sel['model_name']} [tier={sel['tier']}, provider={sel['provider']}]")
-        print(f"Reason: {sel['reason']}")
-        print("\n--- Answer ---")
-        print(result["answer"])
-        print()
+            print("\n--- Pipeline Trace ---")
+            print(f"Tokens ({result['tokenization']['token_count']}): {result['tokenization']['meaningful_tokens']}")
+            print(
+                f"Vector Dims: {result['vector_search']['query_nonzero_dims']} / "
+                f"{result['vector_search']['vocab_size']} vocab"
+            )
+            for m in result["vector_search"]["top_matches"]:
+                print(f"  - {m['chunk_id']} (cosine={m['cosine_similarity']})")
+            sel = result["selected_model"]
+            print(f"Selected Model: {sel['model_name']} [tier={sel['tier']}, provider={sel['provider']}]")
+            print(f"Reason: {sel['reason']}")
+            print("\n--- Answer ---")
+            print(result["answer"])
+            print()
+    except (KeyboardInterrupt, EOFError):
+        print("\nStopped.")
 
 
 if __name__ == "__main__":

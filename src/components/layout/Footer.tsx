@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { NAV_LINKS, SITE_NAME, CONTACT_EMAIL, CONTACT_PHONE, CONTACT_ADDRESS } from "@/lib/constants";
 
 // Lucide removed brand icons — using minimal inline SVGs instead
@@ -27,7 +28,10 @@ const IconX = ({ size = 15 }: { size?: number }) => (
 );
 
 export function Footer() {
+  const pathname = usePathname();
   const year = 2026;
+
+  if (pathname?.startsWith("/chatbot")) return null;
 
   return (
     <footer className="border-t border-[var(--color-border)] bg-[var(--color-charcoal)]">

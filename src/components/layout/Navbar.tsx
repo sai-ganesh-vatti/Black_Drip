@@ -22,6 +22,8 @@ export function Navbar() {
   // Close mobile menu on route change
   useEffect(() => setMobileOpen(false), [pathname]);
 
+  if (pathname?.startsWith("/chatbot")) return null;
+
   return (
     <>
       <header
