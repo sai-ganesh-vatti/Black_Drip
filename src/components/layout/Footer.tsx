@@ -31,7 +31,7 @@ export function Footer() {
   const pathname = usePathname();
   const year = 2026;
 
-  if (pathname?.startsWith("/chatbot")) return null;
+  if (pathname?.startsWith("/chatbot") || pathname?.startsWith("/customizer")) return null;
 
   return (
     <footer className="border-t border-[var(--color-border)] bg-[var(--color-charcoal)]">

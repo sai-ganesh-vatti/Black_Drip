@@ -22,7 +22,7 @@ export function Navbar() {
   // Close mobile menu on route change
   useEffect(() => setMobileOpen(false), [pathname]);
 
-  if (pathname?.startsWith("/chatbot")) return null;
+  if (pathname?.startsWith("/chatbot") || pathname?.startsWith("/customizer")) return null;
 
   return (
     <>
