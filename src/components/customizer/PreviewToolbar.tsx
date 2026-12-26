@@ -20,9 +20,9 @@ const VIEWS: { id: ActiveView; label: string; command: ViewCommand; hot: string 
 ];
 
 /**
- * Floating preview controls:
- *  - left rail: zoom in, zoom out, reset camera, fullscreen
- *  - bottom switcher: front / back / side / 360°
+ * Floating preview controls in the Stitch layout:
+ *  - bottom-left pill: front / back / side / 360° and reset camera
+ *  - bottom-right pill: zoom out, zoom in, fullscreen
  */
 export function PreviewToolbar() {
   const requestView = useCustomizerStore((s) => s.requestView);
@@ -49,43 +49,6 @@ export function PreviewToolbar() {
 
   return (
     <>
-      <div className="cx-rail" role="toolbar" aria-label="Preview controls">
-        <button
-          type="button"
-          className="cx-rail__btn"
-          onClick={() => requestView("zoom-in")}
-          aria-label="Zoom in"
-        >
-          <ZoomIn size={18} />
-        </button>
-        <button
-          type="button"
-          className="cx-rail__btn"
-          onClick={() => requestView("zoom-out")}
-          aria-label="Zoom out"
-        >
-          <ZoomOut size={18} />
-        </button>
-        <span className="cx-rail__sep" aria-hidden="true" />
-        <button
-          type="button"
-          className="cx-rail__btn"
-          onClick={() => requestView("reset")}
-          aria-label="Reset camera"
-        >
-          <RotateCcw size={17} />
-        </button>
-        <button
-          type="button"
-          className="cx-rail__btn"
-          onClick={() => void toggleFullscreen()}
-          aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-          aria-pressed={isFullscreen}
-        >
-          {isFullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
-        </button>
-      </div>
-
       <div className="cx-views" role="group" aria-label="Camera views">
         {VIEWS.map((v) => {
           const active = activeView === v.id;
@@ -103,6 +66,48 @@ export function PreviewToolbar() {
             </button>
           );
         })}
+        <span className="cx-views__sep" aria-hidden="true" />
+        <button
+          type="button"
+          className="cx-views__btn cx-views__btn--icon"
+          aria-label="Reset camera"
+          title="Reset camera"
+          onClick={() => requestView("reset")}
+        >
+          <RotateCcw size={15} aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="cx-rail" role="toolbar" aria-label="Preview controls">
+        <button
+          type="button"
+          className="cx-rail__btn"
+          onClick={() => requestView("zoom-out")}
+          aria-label="Zoom out"
+          title="Zoom out"
+        >
+          <ZoomOut size={16} />
+        </button>
+        <button
+          type="button"
+          className="cx-rail__btn"
+          onClick={() => requestView("zoom-in")}
+          aria-label="Zoom in"
+          title="Zoom in"
+        >
+          <ZoomIn size={16} />
+        </button>
+        <span className="cx-rail__sep" aria-hidden="true" />
+        <button
+          type="button"
+          className="cx-rail__btn"
+          onClick={() => void toggleFullscreen()}
+          aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+          aria-pressed={isFullscreen}
+          title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+        >
+          {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+        </button>
       </div>
     </>
   );

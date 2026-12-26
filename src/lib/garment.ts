@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import type { DecalSide } from "@/types/customizer";
-import { CM, PRINT_H_CM, PRINT_W_CM, decalCenterCm, decalSizeCm } from "./printSpec";
+import type { DecalPlacement as Placement, DecalSide } from "@/types/customizer";
+import { CM, decalCenterCm, decalSizeCm } from "./printSpec";
 
 /**
  * Parametric oversized streetwear T-shirt.
@@ -411,7 +411,7 @@ function sleeveDisplacement(side: 1 | -1, v: number, phi: number): number {
   return folds + gather + armpit;
 }
 
-function evaluateSleeve(
+export function evaluateSleeve(
   side: 1 | -1,
   v: number,
   phi: number,
@@ -656,11 +656,36 @@ export function printToSurface(
 }
 
 export interface DecalPlacement {
-  side: DecalSide;
+  placement: Placement;
   positionU: number;
   positionV: number;
   scale: number;
   rotation: number;
+  flipH?: boolean;
+  flipV?: boolean;
+}
+
+// ── Sleeve print mapping ──────────────────────────────────────────────────────
+// Sleeve artwork maps its local x along the sleeve (shoulder → cuff) and its
+// local y around the sleeve toward the top, centred on the outer upper arm.
+const SLEEVE_V0 = 0.42;
+const SLEEVE_PHI0 = 1.2;
+const SLEEVE_R_WORLD = 0.25;
+
+export function printToPlacement(
+  placement: Placement,
+  xCm: number,
+  yCm: number,
+  pos: THREE.Vector3,
+  normal?: THREE.Vector3
+): THREE.Vector3 {
+  if (placement === "front" || placement === "back") {
+    return printToSurface(placement, xCm, yCm, pos, normal);
+  }
+  const side: 1 | -1 = placement === "right-sleeve" ? 1 : -1;
+  const v = clamp(SLEEVE_V0 + (side * xCm * CM) / SLEEVE_LEN, 0.06, 0.96);
+  const phi = SLEEVE_PHI0 - (yCm * CM) / SLEEVE_R_WORLD;
+  return evaluateSleeve(side, v, phi, pos, normal);
 }
 
 export const DECAL_OFFSET = 0.0065;
@@ -677,8 +702,10 @@ export function buildDecalGeometry(
   const rot = d.rotation * DEG;
   const cr = Math.cos(rot);
   const sr = Math.sin(rot);
-  const segX = clamp(Math.round(w / 1.6), 6, 28);
-  const segY = clamp(Math.round(h / 1.6), 6, 28);
+  const fh = d.flipH ? -1 : 1;
+  const fv = d.flipV ? -1 : 1;
+  const segX = clamp(Math.round(w / 1.6), 6, 56);
+  const segY = clamp(Math.round(h / 1.6), 6, 56);
   const cols = segX + 1;
   const rows = segY + 1;
   const positions = new Float32Array(cols * rows * 3);
@@ -689,11 +716,11 @@ export function buildDecalGeometry(
 
   for (let j = 0; j < rows; j++) {
     for (let i = 0; i < cols; i++) {
-      const lx = (i / segX - 0.5) * w;
-      const ly = (0.5 - j / segY) * h;
+      const lx = (i / segX - 0.5) * w * fh;
+      const ly = (0.5 - j / segY) * h * fv;
       const rx = lx * cr - ly * sr;
       const ry = lx * sr + ly * cr;
-      printToSurface(d.side, c.x + rx, c.y + ry, p, n);
+      printToPlacement(d.placement, c.x + rx, c.y + ry, p, n);
       p.addScaledVector(n, offset);
       if (!firstNormal) firstNormal = n.clone();
       const k = (j * cols + i) * 3;
@@ -721,6 +748,8 @@ export function buildOutlineGeometry(
   const rot = d.rotation * DEG;
   const cr = Math.cos(rot);
   const sr = Math.sin(rot);
+  const fh = d.flipH ? -1 : 1;
+  const fv = d.flipV ? -1 : 1;
   const hw = w / 2 + expandCm;
   const hh = h / 2 + expandCm;
 
@@ -738,14 +767,14 @@ export function buildOutlineGeometry(
     const [x0, y0] = corners[e];
     const [x1, y1] = corners[(e + 1) % 4];
     const len = Math.hypot(x1 - x0, y1 - y0);
-    const segs = clamp(Math.round(len / 1.1), 4, 24);
+    const segs = clamp(Math.round(len / 1.1), 4, 44);
     for (let s = 0; s < segs; s++) {
       const f = s / segs;
-      const lx = x0 + (x1 - x0) * f;
-      const ly = y0 + (y1 - y0) * f;
+      const lx = (x0 + (x1 - x0) * f) * fh;
+      const ly = (y0 + (y1 - y0) * f) * fv;
       const rx = lx * cr - ly * sr;
       const ry = lx * sr + ly * cr;
-      printToSurface(d.side, c.x + rx, c.y + ry, p, n);
+      printToPlacement(d.placement, c.x + rx, c.y + ry, p, n);
       pts.push(p.clone().addScaledVector(n, offset));
     }
   }
@@ -762,14 +791,41 @@ export function buildOutlineGeometry(
   return geo;
 }
 
-// ── Invisible drag surface (print zone + margin) ──────────────────────────────
+// ── Invisible drag surface (whole shirt panel) ────────────────────────────────
 export const PROXY_MARGIN_CM = 9;
 
-export function buildProxyGeometry(side: DecalSide): THREE.BufferGeometry {
-  const ew = PRINT_W_CM + PROXY_MARGIN_CM * 2;
-  const eh = PRINT_H_CM + PROXY_MARGIN_CM * 2;
-  const segX = 26;
-  const segY = 34;
+interface ProxyExtent {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+}
+
+/**
+ * Area covered by the invisible drag surface, in print-zone centimetres.
+ * Torso: the full front / back body from hem to collar, centre to side seam.
+ * Sleeve: the full sleeve length and most of the wrap around the arm.
+ */
+function proxyExtent(placement: Placement): ProxyExtent {
+  if (placement === "front" || placement === "back") {
+    const halfArcCm = getArcTable()[ARC_N] / CM;
+    return {
+      minX: -(halfArcCm + 0.5),
+      maxX: halfArcCm + 0.5,
+      minY: (Y_HEM - Y_PRINT_CENTER) / CM - 1,
+      maxY: (Y_HEM + LENGTH - Y_PRINT_CENTER) / CM + 1,
+    };
+  }
+  return { minX: -12, maxX: 18, minY: -27, maxY: 27 };
+}
+
+export function buildProxyGeometry(placement: Placement): THREE.BufferGeometry {
+  const e = proxyExtent(placement);
+  const ew = e.maxX - e.minX;
+  const eh = e.maxY - e.minY;
+  const sleeve = placement === "left-sleeve" || placement === "right-sleeve";
+  const segX = sleeve ? 24 : 56;
+  const segY = sleeve ? 28 : 56;
   const cols = segX + 1;
   const rows = segY + 1;
   const positions = new Float32Array(cols * rows * 3);
@@ -780,9 +836,9 @@ export function buildProxyGeometry(side: DecalSide): THREE.BufferGeometry {
 
   for (let j = 0; j < rows; j++) {
     for (let i = 0; i < cols; i++) {
-      const xCm = (i / segX - 0.5) * ew;
-      const yCm = (0.5 - j / segY) * eh;
-      printToSurface(side, xCm, yCm, p, n);
+      const xCm = e.minX + (i / segX) * ew;
+      const yCm = e.maxY - (j / segY) * eh;
+      printToPlacement(placement, xCm, yCm, p, n);
       p.addScaledVector(n, 0.004);
       if (!firstNormal) firstNormal = n.clone();
       const k = (j * cols + i) * 3;
@@ -799,9 +855,13 @@ export function buildProxyGeometry(side: DecalSide): THREE.BufferGeometry {
 }
 
 /** Convert a proxy UV hit back into print-zone centimetres. */
-export function proxyUvToCm(uv: { x: number; y: number }): { x: number; y: number } {
+export function proxyUvToCm(
+  uv: { x: number; y: number },
+  placement: Placement = "front"
+): { x: number; y: number } {
+  const e = proxyExtent(placement);
   return {
-    x: (uv.x - 0.5) * (PRINT_W_CM + PROXY_MARGIN_CM * 2),
-    y: (uv.y - 0.5) * (PRINT_H_CM + PROXY_MARGIN_CM * 2),
+    x: e.minX + uv.x * (e.maxX - e.minX),
+    y: e.minY + uv.y * (e.maxY - e.minY),
   };
 }

@@ -4,30 +4,31 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useCustomizerStore } from "@/store/customizerStore";
-import type { Decal, DecalSide } from "@/types/customizer";
+import type { Decal, DecalPlacement } from "@/types/customizer";
 import {
+  DECAL_OFFSET,
+  OUTLINE_OFFSET,
   buildDecalGeometry,
   buildOutlineGeometry,
   buildProxyGeometry,
   proxyUvToCm,
 } from "@/lib/garment";
-import {
-  PRINT_H_CM,
-  PRINT_W_CM,
-  clampDecalUV,
-  decalCenterCm,
-} from "@/lib/printSpec";
+import { PLACEMENTS, clampDecalUV, zoneSize } from "@/lib/printSpec";
 
 /**
  * ArtworkLayer
  *
  * Every decal is a thin conforming mesh that follows the folds of the garment
- * (built from the same parametric surface as the shirt). Decals can be dragged
- * directly on the 3D garment: the pointer ray is intersected with an invisible
- * copy of the print zone to convert screen motion into print-zone centimetres.
+ * (torso front / back or the outer sleeve) built from the same parametric
+ * surface as the shirt. Decals can be dragged directly on the 3D garment: the
+ * pointer ray is intersected with an invisible copy of the print zone to
+ * convert screen motion into print-zone centimetres. Hidden layers are skipped,
+ * locked layers can be selected but not moved, and stack order = layer order.
  */
 
-type ProxyMap = Partial<Record<DecalSide, THREE.Mesh | null>>;
+type ProxyMap = Partial<Record<DecalPlacement, THREE.Mesh | null>>;
+
+const Z_STEP = 0.0007;
 
 function useDecalTexture(url: string): THREE.Texture {
   return useMemo(() => {
@@ -44,11 +45,12 @@ function useDecalTexture(url: string): THREE.Texture {
 
 interface DecalMeshProps {
   decal: Decal;
+  index: number;
   selected: boolean;
   proxies: React.RefObject<ProxyMap>;
 }
 
-function DecalMesh({ decal, selected, proxies }: DecalMeshProps) {
+function DecalMesh({ decal, index, selected, proxies }: DecalMeshProps) {
   const { camera, gl } = useThree();
   const raycaster = useMemo(() => new THREE.Raycaster(), []);
   const ndc = useMemo(() => new THREE.Vector2(), []);
@@ -61,21 +63,27 @@ function DecalMesh({ decal, selected, proxies }: DecalMeshProps) {
     () =>
       buildDecalGeometry(
         {
-          side: decal.side,
+          placement: decal.placement,
           positionU: decal.positionU,
           positionV: decal.positionV,
           scale: decal.scale,
           rotation: decal.rotation,
+          flipH: decal.flipH,
+          flipV: decal.flipV,
         },
-        decal.aspect
+        decal.aspect,
+        DECAL_OFFSET + index * Z_STEP
       ),
     [
-      decal.side,
+      decal.placement,
       decal.positionU,
       decal.positionV,
       decal.scale,
       decal.rotation,
+      decal.flipH,
+      decal.flipV,
       decal.aspect,
+      index,
     ]
   );
 
@@ -88,16 +96,44 @@ function DecalMesh({ decal, selected, proxies }: DecalMeshProps) {
         metalness: 0,
         envMapIntensity: 0.55,
         polygonOffset: true,
-        polygonOffsetFactor: -2,
-        polygonOffsetUnits: -2,
+        polygonOffsetFactor: -2 - index,
+        polygonOffsetUnits: -2 - index,
       }),
-    [texture]
+    [texture, index]
   );
 
   useEffect(() => {
     material.emissive.set(hovered || selected ? "#C5A059" : "#000000");
-    material.emissiveIntensity = hovered ? 0.12 : selected ? 0.05 : 0;
-  }, [hovered, selected, material]);
+    material.emissiveIntensity = decal.locked ? 0 : hovered ? 0.12 : selected ? 0.05 : 0;
+  }, [hovered, selected, material, decal.locked]);
+
+  useEffect(() => {
+    const o = decal.opacity ?? 1;
+    material.opacity = o;
+    material.transparent = o < 1;
+    material.needsUpdate = true;
+  }, [material, decal.opacity]);
+
+  useEffect(
+    () => () => {
+      geometry.dispose();
+    },
+    [geometry]
+  );
+
+  useEffect(
+    () => () => {
+      material.dispose();
+    },
+    [material]
+  );
+
+  useEffect(
+    () => () => {
+      texture.dispose();
+    },
+    [texture]
+  );
 
   const finishDrag = useCallback(() => {
     drag.current = null;
@@ -119,8 +155,9 @@ function DecalMesh({ decal, selected, proxies }: DecalMeshProps) {
     e.stopPropagation();
     const st = useCustomizerStore.getState();
     st.selectDecal(decal.id);
+    if (decal.locked) return;
 
-    const proxy = proxies.current?.[decal.side] ?? null;
+    const proxy = proxies.current?.[decal.placement] ?? null;
     if (!proxy) return;
 
     const hitAt = (clientX: number, clientY: number) => {
@@ -137,11 +174,16 @@ function DecalMesh({ decal, selected, proxies }: DecalMeshProps) {
     const start = hitAt(e.nativeEvent.clientX, e.nativeEvent.clientY);
     if (!start || !start.uv) return;
 
-    const p0 = proxyUvToCm(start.uv);
+    const p0 = proxyUvToCm(start.uv, decal.placement);
     const current = useCustomizerStore.getState().decals.find((d) => d.id === decal.id) ?? decal;
-    const c0 = decalCenterCm(current);
-    drag.current = { offsetX: p0.x - c0.x, offsetY: p0.y - c0.y };
+    const zone = zoneSize(decal.placement);
+    drag.current = {
+      offsetX: p0.x - (current.positionU - 0.5) * zone.w,
+      offsetY: p0.y - (current.positionV - 0.5) * zone.h,
+    };
 
+    // One undo step per drag gesture; moves below update live without history.
+    st.checkpoint(`drag:${decal.id}`);
     st.setDraggingDecal(true);
     gl.domElement.style.cursor = "grabbing";
 
@@ -150,16 +192,17 @@ function DecalMesh({ decal, selected, proxies }: DecalMeshProps) {
       if (!d) return;
       const hit = hitAt(ev.clientX, ev.clientY);
       if (!hit || !hit.uv) return;
-      const p = proxyUvToCm(hit.uv);
+      const p = proxyUvToCm(hit.uv, decal.placement);
       const cur = useCustomizerStore.getState().decals.find((it) => it.id === decal.id);
       if (!cur) return;
-      const u = (p.x - d.offsetX) / PRINT_W_CM + 0.5;
-      const v = (p.y - d.offsetY) / PRINT_H_CM + 0.5;
-      const c = clampDecalUV(u, v, cur.scale, cur.aspect);
-      useCustomizerStore.getState().updateDecal(decal.id, {
-        positionU: c.u,
-        positionV: c.v,
-      });
+      const u = (p.x - d.offsetX) / zone.w + 0.5;
+      const v = (p.y - d.offsetY) / zone.h + 0.5;
+      const c = clampDecalUV(u, v, cur.scale, cur.aspect, cur.placement);
+      useCustomizerStore.getState().updateDecal(
+        decal.id,
+        { positionU: c.u, positionV: c.v },
+        { history: false }
+      );
     };
     const onUp = () => finishDrag();
 
@@ -177,12 +220,12 @@ function DecalMesh({ decal, selected, proxies }: DecalMeshProps) {
     <mesh
       geometry={geometry}
       material={material}
-      renderOrder={2}
+      renderOrder={2 + index}
       onPointerDown={handlePointerDown}
       onPointerOver={(e) => {
         e.stopPropagation();
         setHovered(true);
-        if (!drag.current) gl.domElement.style.cursor = "grab";
+        if (!drag.current) gl.domElement.style.cursor = decal.locked ? "pointer" : "grab";
       }}
       onPointerOut={() => {
         setHovered(false);
@@ -192,26 +235,32 @@ function DecalMesh({ decal, selected, proxies }: DecalMeshProps) {
   );
 }
 
-function SelectionOutline({ decal }: { decal: Decal }) {
+function SelectionOutline({ decal, index }: { decal: Decal; index: number }) {
   const geometry = useMemo(
     () =>
       buildOutlineGeometry(
         {
-          side: decal.side,
+          placement: decal.placement,
           positionU: decal.positionU,
           positionV: decal.positionV,
           scale: decal.scale,
           rotation: decal.rotation,
+          flipH: decal.flipH,
+          flipV: decal.flipV,
         },
-        decal.aspect
+        decal.aspect,
+        OUTLINE_OFFSET + index * Z_STEP + 0.0008
       ),
     [
-      decal.side,
+      decal.placement,
       decal.positionU,
       decal.positionV,
       decal.scale,
       decal.rotation,
+      decal.flipH,
+      decal.flipV,
       decal.aspect,
+      index,
     ]
   );
   const matRef = useRef<THREE.LineBasicMaterial>(null);
@@ -222,8 +271,10 @@ function SelectionOutline({ decal }: { decal: Decal }) {
     }
   });
 
+  useEffect(() => () => geometry.dispose(), [geometry]);
+
   return (
-    <lineLoop geometry={geometry} renderOrder={4}>
+    <lineLoop geometry={geometry} renderOrder={100}>
       <lineBasicMaterial
         ref={matRef}
         color="#E4BB70"
@@ -240,26 +291,36 @@ export function ArtworkLayer() {
   const decals = useCustomizerStore((s) => s.decals);
   const selectedId = useCustomizerStore((s) => s.selectedDecalId);
   const proxies = useRef<ProxyMap>({});
-  const registerProxy = useCallback((side: DecalSide, mesh: THREE.Mesh | null) => {
-    proxies.current[side] = mesh;
+  const registerProxy = useCallback((placement: DecalPlacement, mesh: THREE.Mesh | null) => {
+    proxies.current[placement] = mesh;
   }, []);
 
-  const proxyGeometry = useMemo(
-    () => ({ front: buildProxyGeometry("front"), back: buildProxyGeometry("back") }),
-    []
+  const proxyGeometry = useMemo(() => {
+    const map = {} as Record<DecalPlacement, THREE.BufferGeometry>;
+    for (const p of PLACEMENTS) map[p] = buildProxyGeometry(p);
+    return map;
+  }, []);
+
+  useEffect(
+    () => () => {
+      for (const p of PLACEMENTS) proxyGeometry[p].dispose();
+    },
+    [proxyGeometry]
   );
-  const selected = decals.find((d) => d.id === selectedId) ?? null;
+
+  const selectedIndex = decals.findIndex((d) => d.id === selectedId);
+  const selected = selectedIndex >= 0 ? decals[selectedIndex] : null;
 
   return (
     <group name="artwork">
-      {/* Invisible drag surfaces — full print zone plus a margin. */}
-      {(["front", "back"] as DecalSide[]).map((side) => (
+      {/* Invisible drag surfaces — full print zone plus a margin per placement. */}
+      {PLACEMENTS.map((placement) => (
         <mesh
-          key={side}
-          geometry={proxyGeometry[side]}
+          key={placement}
+          geometry={proxyGeometry[placement]}
           renderOrder={-1}
           ref={(m) => {
-            registerProxy(side, m);
+            registerProxy(placement, m);
           }}
         >
           <meshBasicMaterial
@@ -272,16 +333,21 @@ export function ArtworkLayer() {
         </mesh>
       ))}
 
-      {decals.map((d) => (
-        <DecalMesh
-          key={d.id}
-          decal={d}
-          selected={d.id === selectedId}
-          proxies={proxies}
-        />
-      ))}
+      {decals.map((d, i) =>
+        d.visible ? (
+          <DecalMesh
+            key={d.id}
+            decal={d}
+            index={i}
+            selected={d.id === selectedId}
+            proxies={proxies}
+          />
+        ) : null
+      )}
 
-      {selected && <SelectionOutline decal={selected} />}
+      {selected && selected.visible && (
+        <SelectionOutline decal={selected} index={selectedIndex} />
+      )}
     </group>
   );
 }

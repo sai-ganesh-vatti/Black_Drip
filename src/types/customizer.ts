@@ -36,28 +36,92 @@ export interface GarmentVariant {
 
 // ─── Decal / Print Types ──────────────────────────────────────────────────────
 
+/** Torso faces of the garment. */
 export type DecalSide = "front" | "back";
 
-export type DecalKind = "image" | "text";
+/** Every printable area of the garment. */
+export type DecalPlacement = "front" | "back" | "left-sleeve" | "right-sleeve";
+
+export type DecalKind = "image" | "text" | "graphic";
+
+export type TextAlign = "left" | "center" | "right";
+
+/** Live-editable properties of a text element. */
+export interface TextProps {
+  text: string;
+  fontId: string;
+  /** Display size control (10–160). Tied to the physical width via scale. */
+  fontSize: number;
+  color: string;
+  bold: boolean;
+  italic: boolean;
+  underline: boolean;
+  /** Extra space between letters, px at a 180 px font (0–40). */
+  letterSpacing: number;
+  align: TextAlign;
+  outline: boolean;
+  outlineColor: string;
+  /** Outline thickness 0–12. */
+  outlineWidth: number;
+  shadow: boolean;
+  shadowColor: string;
+  /** Shadow softness 0–30. */
+  shadowBlur: number;
+  /** Arc bend: -100 (valley) … 0 (straight) … 100 (arch). */
+  curve: number;
+}
+
+export interface DecalFilters {
+  /** 50–150 (%) */
+  brightness: number;
+  /** 50–150 (%) */
+  contrast: number;
+  /** 0–200 (%) */
+  saturation: number;
+  preset: "none" | "grayscale" | "sepia" | "invert";
+}
 
 export interface Decal {
   id: string;
   /** Human readable label shown in the layers list */
   name: string;
   kind: DecalKind;
-  /** Rasterised artwork (PNG data URL) applied to the garment */
+  /** Rasterised artwork (image data URL) applied to the garment */
   imageDataUrl: string;
-  /** Normalized print-area position [0,1] — 0.5 is the centre of the print zone */
+  /** Printable area the artwork sits on */
+  placement: DecalPlacement;
+  /** Normalized print-area position [0,1] — 0.5 is the centre of the zone */
   positionU: number;
   positionV: number;
   /** 1 = BASE_ARTWORK_CM wide */
   scale: number;
   /** Rotation in degrees, counter-clockwise as seen on that side of the garment */
   rotation: number;
-  /** Which face of the garment carries the artwork */
-  side: DecalSide;
+  /** Layer opacity 0–1 (undefined = 1). */
+  opacity?: number;
+  /** Colour filter and tone controls (undefined = no filter). */
+  filters?: DecalFilters;
   /** Raster height / width — keeps the artwork undistorted */
   aspect: number;
+  flipH: boolean;
+  flipV: boolean;
+  visible: boolean;
+  locked: boolean;
+  /** Source pixel size of the raster (0 when fully vector). Used for DPI checks. */
+  pixelWidth: number;
+  pixelHeight: number;
+  /** True when the artwork can be re-rendered at any size (text, SVG, library). */
+  vector: boolean;
+  /** Untinted raster for photos/SVG uploads, kept so the tint can be removed. */
+  baseImageDataUrl?: string;
+  /** Colour applied to graphics, text or a silhouette tint. */
+  color?: string;
+  /** Built-in graphic id, when the item comes from the graphics library. */
+  graphicId?: string;
+  /** Vector markup with `currentColor` for library graphics / uploaded SVG. */
+  svgMarkup?: string;
+  /** Text properties, for kind === "text". */
+  text?: TextProps;
 }
 
 // ─── View / UI Types ──────────────────────────────────────────────────────────
@@ -66,6 +130,7 @@ export type ViewCommand =
   | "front"
   | "back"
   | "side"
+  | "left"
   | "reset"
   | "zoom-in"
   | "zoom-out"
@@ -75,7 +140,28 @@ export type ActiveView = "front" | "back" | "side" | "360" | "free";
 
 export type Facing = "front" | "back" | "side";
 
-export type PanelTab = "artwork" | "garment";
+export type LeftTab = "add" | "templates" | "garment" | "export" | "designs";
+
+/** Top workspace sections from the Black Drip studio shell. */
+export type StudioSection =
+  | "studio"
+  | "graphics"
+  | "typography"
+  | "templates"
+  | "patterns"
+  | "layers"
+  | "export";
+
+/** Tools in the 3D Studio left rail. */
+export type StudioTool =
+  | "uploads"
+  | "graphics"
+  | "text"
+  | "elements"
+  | "templates"
+  | "patterns"
+  | "colours"
+  | "designs";
 
 export interface ToastMessage {
   id: number;
@@ -90,7 +176,8 @@ export interface ViewRequest {
 // ─── Persistence ──────────────────────────────────────────────────────────────
 
 export interface SavedDesign {
-  version: 1;
+  version: 2;
+  name?: string;
   activeGarment: GarmentType;
   activeFabric: FabricId;
   color: string;
@@ -98,7 +185,27 @@ export interface SavedDesign {
   savedAt: number;
 }
 
+/** Minimal part of the design that undo / redo restores. */
+export interface DesignSnapshot {
+  activeGarment: GarmentType;
+  activeFabric: FabricId;
+  color: string;
+  decals: Decal[];
+}
+
+export interface HistoryEntry {
+  snapshot: DesignSnapshot;
+  /** Coalescing key — repeated edits with the same key share one undo step. */
+  key?: string;
+  at: number;
+}
+
 // ─── Customizer Store State ───────────────────────────────────────────────────
+
+export interface UpdateDecalOptions {
+  /** false = no history step; string = coalesce history steps with this key. */
+  history?: boolean | string;
+}
 
 export interface CustomizerState {
   // Garment
@@ -108,16 +215,35 @@ export interface CustomizerState {
   // Fabric
   activeFabric: FabricId;
   setActiveFabric: (f: FabricId) => void;
+  /** Switch fabric and reset the colour to the fabric default in one undo step. */
+  applyFabric: (f: FabricId) => void;
 
   // Color
   color: string; // hex
   setColor: (hex: string) => void;
+  customColors: string[];
+  addCustomColor: (hex: string) => void;
 
   // Decals
   decals: Decal[];
   addDecal: (d: Decal) => void;
   removeDecal: (id: string) => void;
-  updateDecal: (id: string, patch: Partial<Omit<Decal, "id">>) => void;
+  updateDecal: (id: string, patch: Partial<Omit<Decal, "id">>, opts?: UpdateDecalOptions) => void;
+  duplicateDecal: (id: string) => void;
+  moveLayer: (id: string, dir: "up" | "down") => void;
+  toggleVisible: (id: string) => void;
+  toggleLock: (id: string) => void;
+
+  // History
+  past: HistoryEntry[];
+  future: HistoryEntry[];
+  /** Save a restore point now (before a drag / slider gesture). */
+  checkpoint: (key?: string) => void;
+  undo: () => void;
+  redo: () => void;
+  resetDesign: () => void;
+  clearArtwork: () => void;
+  applyDesign: (design: DesignSnapshot) => void;
 
   // Selection & direct manipulation
   selectedDecalId: string | null;
@@ -140,8 +266,16 @@ export interface CustomizerState {
   setShowcase: (v: boolean) => void;
 
   // Panel UI
-  activeTab: PanelTab;
-  setActiveTab: (tab: PanelTab) => void;
+  leftTab: LeftTab;
+  setLeftTab: (tab: LeftTab) => void;
+
+  // Studio shell navigation
+  section: StudioSection;
+  setSection: (section: StudioSection) => void;
+  tool: StudioTool;
+  setTool: (tool: StudioTool) => void;
+  projectName: string;
+  setProjectName: (name: string) => void;
 
   // Feedback
   toast: ToastMessage | null;
@@ -152,6 +286,12 @@ export interface CustomizerState {
   lastSavedAt: number | null;
   restoreDesign: (saved: SavedDesign) => void;
   snapshotDesign: () => SavedDesign;
+  saveDesign: () => boolean;
+  savedDesigns: SavedDesign[];
+  refreshSavedDesigns: () => void;
+  duplicateDesign: () => void;
+  openSavedDesign: (savedAt: number) => void;
+  deleteSavedDesign: (savedAt: number) => void;
 
   // Export
   exportTriggered: boolean;

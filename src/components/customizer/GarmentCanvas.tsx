@@ -103,6 +103,10 @@ function CameraRig() {
         target = { az: nearestAz(s.az, Math.PI / 2), polar: VIEW_POLAR, r: b * 0.95 };
         s.fitted = true;
         break;
+      case "left":
+        target = { az: nearestAz(s.az, -Math.PI / 2), polar: VIEW_POLAR, r: b * 0.95 };
+        s.fitted = true;
+        break;
       case "reset":
         target = { az: nearestAz(s.az, 0), polar: VIEW_POLAR, r: b };
         s.fitted = true;
