@@ -13,6 +13,7 @@ import { ActionBar } from "@/components/customizer/ActionBar";
 import { Toast } from "@/components/customizer/Toast";
 import { useCustomizerStore } from "@/store/customizerStore";
 import { loadDesignFromStorage } from "@/lib/savedDesign";
+import { getProductById } from "@/lib/products";
 import { generatePrintFiles } from "@/lib/printExport";
 import { addArtworkFromFiles } from "@/lib/decalActions";
 import { isSupportedArtworkFile } from "@/lib/artwork";
@@ -62,10 +63,36 @@ export function CustomizerPageView() {
   const dragDepth = useRef(0);
   const exportRunning = useRef(false);
 
-  // Restore the last saved design once, on mount.
+  // Lock body scroll and hide marketing chrome only while /customizer is actively shown.
+  // Cleanup runs on unmount and when Next.js <Activity> hides the cached route.
   useEffect(() => {
+    document.body.classList.add("is-customizer");
+    return () => {
+      document.body.classList.remove("is-customizer");
+    };
+  }, []);
+
+  // Restore the last saved design once, on mount, then apply any ?product=<id> selection.
+  useEffect(() => {
+    const st = useCustomizerStore.getState();
     const saved = loadDesignFromStorage();
-    if (saved) useCustomizerStore.getState().restoreDesign(saved);
+    if (saved) st.restoreDesign(saved);
+
+    const params = new URLSearchParams(window.location.search);
+    const product = getProductById(params.get("product"));
+    if (product?.available) {
+      st.setActiveGarment(product.garment);
+      st.setActiveFabric(product.fabric);
+      st.setColor(product.color);
+      st.notify(`Loaded ${product.name}`);
+      params.delete("product");
+      const next = params.toString();
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${next ? `?${next}` : ""}`
+      );
+    }
   }, []);
 
   // Esc exits presentation mode or clears the artwork selection.

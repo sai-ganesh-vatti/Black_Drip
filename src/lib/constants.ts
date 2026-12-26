@@ -12,6 +12,7 @@ export const CONTACT_ADDRESS = "31 West 27th Street, 10th Floor\nNew York, NY 10
 // ─── Navigation links ────────────────────────────────────────────────────────
 
 export const NAV_LINKS = [
+  { label: "Products", href: "/products" },
   { label: "Work",      href: "/work" },
   { label: "Studio",   href: "/studio" },
   { label: "Services", href: "/services" },

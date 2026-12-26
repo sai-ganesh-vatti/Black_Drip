@@ -2,16 +2,19 @@
    BLACK DRIP — DESIGN PREVIEW STUDIO
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* The studio takes the full screen: hide the marketing chrome while it is mounted. */
-body:has(.cx-shell) {
+/* The studio takes the full screen: hide the marketing chrome only while it is active.
+   Using a body class toggled by useEffect (instead of :has(.cx-shell)) ensures Next.js 16
+   cacheComponents / React <Activity> route caching does not leave overflow:hidden or
+   hidden chrome stuck after navigating back to /products. */
+body.is-customizer {
   overflow: hidden;
 }
 
-body:has(.cx-shell) > .grain-overlay,
-body:has(.cx-shell) > .cursor-dot,
-body:has(.cx-shell) > .cursor-ring,
-body:has(.cx-shell) > header,
-body:has(.cx-shell) > footer {
+body.is-customizer > .grain-overlay,
+body.is-customizer > .cursor-dot,
+body.is-customizer > .cursor-ring,
+body.is-customizer > header,
+body.is-customizer > footer {
   display: none !important;
 }
 
